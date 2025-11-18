@@ -1,0 +1,298 @@
+// Prisma Schema for Certifly Arena
+// Multi-tenant proof-of-skill platform
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// User model with role-based access
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(CANDIDATE)
+  companyId String?
+  bio       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  company            Company?            @relation(fields: [companyId], references: [id])
+  submissions        Submission[]
+  reviews            Review[]
+  badges             UserBadge[]
+  userSkills         UserSkill[]
+  recruiterNotes     RecruiterNote[]     @relation("RecruiterNotes")
+  notesAboutCandidate RecruiterNote[]    @relation("CandidateNotes")
+  verificationSessions VerificationSession[]
+
+  @@index([email])
+  @@index([role])
+  @@index([companyId])
+}
+
+enum Role {
+  ADMIN
+  CANDIDATE
+  RECRUITER
+}
+
+// Company model for multi-tenancy
+model Company {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  plan      String   @default("free")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  users          User[]
+  recruiterNotes RecruiterNote[]
+
+  @@index([slug])
+}
+
+// Skill taxonomy
+model Skill {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  category    String
+  description String?
+  createdAt   DateTime @default(now())
+
+  // Relations
+  challenges      ChallengeSkill[]
+  badges          Badge[]
+  userSkills      UserSkill[]
+
+  @@index([category])
+}
+
+// User's selected skills
+model UserSkill {
+  id        String   @id @default(cuid())
+  userId    String
+  skillId   String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, skillId])
+  @@index([userId])
+  @@index([skillId])
+}
+
+// Challenge model
+model Challenge {
+  id          String            @id @default(cuid())
+  title       String
+  description String
+  difficulty  Difficulty
+  maxScore    Int               @default(100)
+  status      ChallengeStatus   @default(DRAFT)
+  sourcePackId String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  // Relations
+  skills       ChallengeSkill[]
+  submissions  Submission[]
+  sourcePack   ChallengePack?   @relation(fields: [sourcePackId], references: [id])
+
+  @@index([status])
+  @@index([difficulty])
+  @@index([sourcePackId])
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum ChallengeStatus {
+  DRAFT
+  PUBLISHED
+}
+
+// Many-to-many relation between Challenge and Skill
+model ChallengeSkill {
+  id          String   @id @default(cuid())
+  challengeId String
+  skillId     String
+  createdAt   DateTime @default(now())
+
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  skill     Skill     @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([challengeId, skillId])
+  @@index([challengeId])
+  @@index([skillId])
+}
+
+// Challenge Pack (imported challenges)
+model ChallengePack {
+  id             String      @id @default(cuid())
+  name           String
+  description    String?
+  sourceFileName String
+  importedAt     DateTime    @default(now())
+
+  // Relations
+  challenges Challenge[]
+
+  @@index([importedAt])
+}
+
+// Submission model
+model Submission {
+  id                  String           @id @default(cuid())
+  challengeId         String
+  candidateId         String
+  status              SubmissionStatus @default(PENDING)
+  evidenceUrl         String?
+  evidence            String?
+  notes               String?
+  verificationScore   Float?
+  verificationSummary String?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  // Relations
+  challenge            Challenge             @relation(fields: [challengeId], references: [id])
+  candidate            User                  @relation(fields: [candidateId], references: [id])
+  reviews              Review[]
+  awardedBadges        UserBadge[]
+  verificationSessions VerificationSession[]
+
+  @@index([challengeId])
+  @@index([candidateId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum SubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// Review model
+model Review {
+  id           String   @id @default(cuid())
+  submissionId String
+  reviewerId   String
+  score        Int
+  feedback     String?
+  createdAt    DateTime @default(now())
+
+  // Relations
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  reviewer   User       @relation(fields: [reviewerId], references: [id])
+
+  @@index([submissionId])
+  @@index([reviewerId])
+  @@index([createdAt])
+}
+
+// Badge template
+model Badge {
+  id               String   @id @default(cuid())
+  title            String
+  description      String
+  skillId          String?
+  minScoreRequired Int      @default(0)
+  icon             String?
+  createdAt        DateTime @default(now())
+
+  // Relations
+  skill      Skill?      @relation(fields: [skillId], references: [id])
+  userBadges UserBadge[]
+
+  @@index([skillId])
+}
+
+// User's earned badges
+model UserBadge {
+  id                 String   @id @default(cuid())
+  badgeId            String
+  userId             String
+  sourceSubmissionId String?
+  awardedAt          DateTime @default(now())
+
+  // Relations
+  badge            Badge       @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceSubmission Submission? @relation(fields: [sourceSubmissionId], references: [id])
+
+  @@unique([badgeId, userId])
+  @@index([userId])
+  @@index([badgeId])
+  @@index([awardedAt])
+}
+
+// Verification Game definitions
+model VerificationGame {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  type        String
+  config      String   // JSON string
+  createdAt   DateTime @default(now())
+
+  // Relations
+  sessions VerificationSession[]
+
+  @@index([type])
+}
+
+// Verification Session (tracking user interaction)
+model VerificationSession {
+  id                 String   @id @default(cuid())
+  submissionId       String?
+  userId             String
+  verificationGameId String
+  rawData            String   // JSON string
+  score              Float
+  passed             Boolean
+  createdAt          DateTime @default(now())
+
+  // Relations
+  submission       Submission?      @relation(fields: [submissionId], references: [id])
+  user             User             @relation(fields: [userId], references: [id])
+  verificationGame VerificationGame @relation(fields: [verificationGameId], references: [id])
+
+  @@index([submissionId])
+  @@index([userId])
+  @@index([verificationGameId])
+  @@index([createdAt])
+}
+
+// Recruiter's private notes about candidates
+model RecruiterNote {
+  id          String   @id @default(cuid())
+  recruiterId String
+  candidateId String
+  companyId   String
+  note        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  recruiter User    @relation("RecruiterNotes", fields: [recruiterId], references: [id], onDelete: Cascade)
+  candidate User    @relation("CandidateNotes", fields: [candidateId], references: [id], onDelete: Cascade)
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([recruiterId])
+  @@index([candidateId])
+  @@index([companyId])
+  @@index([createdAt])
+}

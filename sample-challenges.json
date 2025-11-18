@@ -1,0 +1,72 @@
+[
+  {
+    "title": "Build a Calculator",
+    "description": "Create a functional calculator application with basic arithmetic operations (addition, subtraction, multiplication, division). The calculator should have a clean UI and handle edge cases like division by zero.",
+    "difficulty": "beginner",
+    "skills": ["JavaScript", "HTML", "CSS"],
+    "maxScore": 80
+  },
+  {
+    "title": "CSS Flexbox Layout",
+    "description": "Create a responsive webpage layout using CSS Flexbox. The layout should include a header, navigation bar, main content area with sidebar, and footer. It should be mobile-responsive.",
+    "difficulty": "beginner",
+    "skills": ["CSS", "HTML"],
+    "maxScore": 90
+  },
+  {
+    "title": "REST API with Authentication",
+    "description": "Build a RESTful API with JWT authentication. Include user registration, login, and protected routes. Implement proper error handling and validation.",
+    "difficulty": "intermediate",
+    "skills": ["Node.js", "Express", "JWT"],
+    "maxScore": 120
+  },
+  {
+    "title": "React State Management",
+    "description": "Implement a complex state management solution in React using Context API or Redux. Build a shopping cart application with add/remove items, quantity updates, and total calculation.",
+    "difficulty": "intermediate",
+    "skills": ["React", "JavaScript"],
+    "maxScore": 110
+  },
+  {
+    "title": "Database Design Challenge",
+    "description": "Design a normalized database schema for an e-commerce platform. Include tables for users, products, orders, reviews, and inventory. Provide SQL scripts for table creation and sample queries.",
+    "difficulty": "advanced",
+    "skills": ["SQL", "Database Design"],
+    "maxScore": 150
+  },
+  {
+    "title": "Microservices Architecture",
+    "description": "Design and implement a microservices architecture for a blog platform. Include services for authentication, posts, comments, and notifications. Use Docker for containerization.",
+    "difficulty": "advanced",
+    "skills": ["Node.js", "Docker", "Microservices"],
+    "maxScore": 180
+  },
+  {
+    "title": "Algorithm: Binary Search Tree",
+    "description": "Implement a Binary Search Tree with insert, delete, search, and traversal operations. Include unit tests and analyze time complexity for each operation.",
+    "difficulty": "intermediate",
+    "skills": ["Algorithms", "Data Structures"],
+    "maxScore": 100
+  },
+  {
+    "title": "Responsive Email Template",
+    "description": "Create a responsive HTML email template that works across different email clients. Include images, buttons, and proper fallbacks for older clients.",
+    "difficulty": "beginner",
+    "skills": ["HTML", "CSS"],
+    "maxScore": 70
+  },
+  {
+    "title": "GraphQL API Development",
+    "description": "Build a GraphQL API with queries, mutations, and subscriptions. Implement authentication, data loaders for optimization, and proper error handling.",
+    "difficulty": "advanced",
+    "skills": ["GraphQL", "Node.js"],
+    "maxScore": 160
+  },
+  {
+    "title": "CI/CD Pipeline Setup",
+    "description": "Set up a complete CI/CD pipeline using GitHub Actions or GitLab CI. Include automated testing, linting, building, and deployment to a cloud platform.",
+    "difficulty": "intermediate",
+    "skills": ["DevOps", "CI/CD"],
+    "maxScore": 130
+  }
+]
